@@ -1,0 +1,136 @@
+/* ================================================================
+   BriefReady — Dedicated Print / PDF Export Stylesheet
+   ================================================================ */
+
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm 14mm;
+  @bottom-left {
+    content: "BriefReady — From vague requests to clear agreements.";
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 8pt;
+    color: #64748B;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 8pt;
+    color: #64748B;
+  }
+}
+
+* {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+html, body {
+  background: #FFFFFF !important;
+  color: #172B2D !important;
+  font-size: 10pt;
+}
+
+.no-print,
+.skip-link,
+.app-header,
+.modal,
+.toast-container,
+.doc-section-actions {
+  display: none !important;
+}
+
+.app-main {
+  max-width: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.view {
+  display: none !important;
+}
+
+#view-brief {
+  display: block !important;
+}
+
+.brief-document {
+  max-width: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  background: #FFFFFF !important;
+}
+
+.doc-header {
+  border-bottom: 2px solid #102F34 !important;
+  padding-bottom: 12pt !important;
+  margin-bottom: 14pt !important;
+}
+
+.doc-title {
+  font-size: 18pt !important;
+  color: #102F34 !important;
+}
+
+.doc-disclaimer {
+  font-size: 8.5pt !important;
+  color: #475569 !important;
+  margin-bottom: 14pt !important;
+}
+
+.doc-sections {
+  display: block !important;
+}
+
+.doc-section {
+  border: 0.75pt solid #CBD5E1 !important;
+  border-radius: 6pt !important;
+  padding: 9pt 11pt !important;
+  margin-bottom: 8pt !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.doc-section-head {
+  margin-bottom: 4pt !important;
+}
+
+.doc-section-content {
+  font-size: 9.2pt !important;
+  line-height: 1.5 !important;
+}
+
+.doc-status-badge {
+  border: 1pt solid #B45309 !important;
+  color: #B45309 !important;
+  background: #FFFBEB !important;
+}
+.doc-status-badge.approved {
+  border-color: #15803D !important;
+  color: #15803D !important;
+  background: #ECFDF3 !important;
+}
+.doc-status-badge.conflict {
+  border-color: #7C3AED !important;
+  color: #7C3AED !important;
+  background: #F5F3FF !important;
+}
+
+.doc-source-appendix {
+  margin-top: 14pt !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.doc-source-appendix blockquote {
+  background: #F7F9F8 !important;
+  border-left: 3pt solid #006C60 !important;
+  font-size: 8.8pt !important;
+}
+
+.doc-footer {
+  margin-top: 16pt !important;
+  font-size: 8pt !important;
+  color: #64748B !important;
+  border-top: 0.75pt solid #CBD5E1 !important;
+}

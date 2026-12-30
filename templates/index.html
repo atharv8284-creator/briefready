@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BriefReady — From vague requests to clear agreements.</title>
+  <meta name="description" content="Convert vague client project requests into structured, traceable, verifiable project briefs without inventing requirements.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}" media="print">
+</head>
+<body>
+  <!-- Skip link for keyboard accessibility -->
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+  <!-- Top Navigation -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <button type="button" class="brand" id="brandHomeBtn" aria-label="BriefReady Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="8" fill="#102F34"/>
+            <path d="M8 9.5C8 8.67157 8.67157 8 9.5 8H16.5L20 11.5V18.5C20 19.3284 19.3284 20 18.5 20H9.5C8.67157 20 8 19.3284 8 18.5V9.5Z" fill="#006C60"/>
+            <path d="M11 14.5L13 16.5L17.25 12" stroke="#B4F0CE" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">BriefReady</span>
+          <span class="brand-sub">by AI avengers</span>
+        </span>
+      </button>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link active" data-view="input" id="navNewBrief">New Brief</button>
+        <button type="button" class="nav-link" data-view="workspace" id="navWorkspace" disabled>Workspace</button>
+        <button type="button" class="nav-link" data-view="scope" id="navScope" disabled>Scope Review</button>
+        <button type="button" class="nav-link" data-view="brief" id="navBrief" disabled>Final Brief</button>
+        <button type="button" class="nav-link" data-view="client" id="navClient" disabled>Client Review</button>
+        <button type="button" class="nav-link" data-view="how" id="navHow">How It Works</button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="ai-status-pill ai-pill-fallback" id="headerAiPill" title="Current analysis engine mode">
+          <i data-lucide="cpu"></i>
+          <span id="headerAiPillText">Checking engine...</span>
+        </span>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle light/dark theme">
+          <i data-lucide="moon" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step Progress Indicator -->
+    <div class="progress-bar-wrap" id="progressBar" aria-label="Workflow progress">
+      <ol class="step-list">
+        <li>
+          <button type="button" class="step-item active" data-step="input">
+            <span class="step-num">01</span>
+            <span class="step-label">Input</span>
+          </button>
+        </li>
+        <li class="step-sep" aria-hidden="true"></li>
+        <li>
+          <button type="button" class="step-item" data-step="analyse" disabled>
+            <span class="step-num">02</span>
+            <span class="step-label">Analyse</span>
+          </button>
+        </li>
+        <li class="step-sep" aria-hidden="true"></li>
+        <li>
+          <button type="button" class="step-item" data-step="clarify" disabled>
+            <span class="step-num">03</span>
+            <span class="step-label">Clarify</span>
+          </button>
+        </li>
+        <li class="step-sep" aria-hidden="true"></li>
+        <li>
+          <button type="button" class="step-item" data-step="review" disabled>
+            <span class="step-num">04</span>
+            <span class="step-label">Review</span>
+          </button>
+        </li>
+        <li class="step-sep" aria-hidden="true"></li>
+        <li>
+          <button type="button" class="step-item" data-step="export" disabled>
+            <span class="step-num">05</span>
+            <span class="step-label">Export</span>
+          </button>
+        </li>
+      </ol>
+    </div>
+  </header>
+
+  <main id="mainContent" class="app-main">
+    <!-- ===================================================
+         VIEW 1: HOME / INPUT WORKSPACE
+         =================================================== -->
+    <section id="view-input" class="view active no-print" aria-labelledby="heroHeading">
+      <div class="input-hero">
+        <div class="hero-badge">
+          <i data-lucide="sparkles"></i>
+          <span>Project Requirement Assistant</span>
+        </div>
+        <h1 id="heroHeading" class="hero-title">Turn unclear requests into clear project briefs.</h1>
+        <p class="hero-subtitle">Paste a client message. Discover what's confirmed, what's missing and what to ask next.</p>
+      </div>
+
+      <div class="editor-card">
+        <div class="editor-toolbar">
+          <div class="editor-toolbar-left">
+            <i data-lucide="file-text"></i>
+            <span>Client Request</span>
+          </div>
+          <div class="editor-toolbar-right">
+            <span class="char-counter" id="charCounter">0 / 20,000</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="pasteBtn">
+              <i data-lucide="clipboard-paste"></i>
+              <span>Paste</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearBtn">
+              <i data-lucide="eraser"></i>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <label for="clientMessageInput" class="sr-only">Client project request message</label>
+        <textarea
+          id="clientMessageInput"
+          class="editor-textarea"
+          rows="7"
+          maxlength="20000"
+          placeholder="Paste your client's WhatsApp message, email or project request here..."
+        ></textarea>
+
+        <div id="inputValidationBanner" class="inline-alert inline-alert-error hidden" role="alert">
+          <i data-lucide="alert-circle"></i>
+          <span id="inputValidationText"></span>
+        </div>
+
+        <div class="editor-footer">
+          <div class="editor-footer-left">
+            <div class="supported-chips">
+              <span class="chip"><i data-lucide="message-circle"></i> WhatsApp messages</span>
+              <span class="chip"><i data-lucide="mail"></i> Emails</span>
+              <span class="chip"><i data-lucide="file-check"></i> Project notes</span>
+            </div>
+          </div>
+          <div class="editor-footer-right">
+            <button type="button" class="btn btn-secondary" id="trySampleBtn">
+              <i data-lucide="flask-conical"></i>
+              <span>Try a Sample Project</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="analyseBtn">
+              <i data-lucide="scan-search"></i>
+              <span>Analyse Request</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="privacy-row">
+          <div class="privacy-note">
+            <i data-lucide="shield-check"></i>
+            <span>Hybrid Gemini AI + deterministic Python validator. API keys stay strictly on the backend. Automatic rule-based fallback if AI is unavailable.</span>
+          </div>
+          <label class="session-opt-in" title="Optional: save workspace state in browser sessionStorage so a page refresh keeps your progress">
+            <input type="checkbox" id="sessionStorageToggle">
+            <span>Keep draft on refresh</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Three clickable sample project cards -->
+      <div class="samples-section">
+        <div class="section-mini-header">
+          <h2>Try a real-world sample scenario</h2>
+          <span class="muted">Every sample runs through the live Python analysis engine — nothing is hardcoded.</span>
+        </div>
+        <div class="samples-grid" id="samplesGrid">
+          {% for sample in samples %}
+          <button
+            type="button"
+            class="sample-card"
+            data-sample-id="{{ sample.id }}"
+            data-sample-message="{{ sample.message }}"
+          >
+            <div class="sample-card-top">
+              <span class="sample-title">{{ sample.title }}</span>
+              <span class="sample-badge badge-{{ sample.id }}">{{ sample.badge }}</span>
+            </div>
+            <p class="sample-summary">{{ sample.summary }}</p>
+            <p class="sample-preview">"{{ sample.message }}"</p>
+            <div class="sample-cta">
+              <span>Load &amp; analyse</span>
+              <i data-lucide="arrow-right"></i>
+            </div>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Compact workflow strip -->
+      <div class="workflow-strip" aria-label="How BriefReady works">
+        <div class="wf-step">
+          <span class="wf-icon"><i data-lucide="clipboard-list"></i></span>
+          <div>
+            <strong>Paste request</strong>
+            <span>Raw client message</span>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="wf-arrow" aria-hidden="true"></i>
+        <div class="wf-step">
+          <span class="wf-icon"><i data-lucide="search-check"></i></span>
+          <div>
+            <strong>Review requirements</strong>
+            <span>Trace every source quote</span>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="wf-arrow" aria-hidden="true"></i>
+        <div class="wf-step">
+          <span class="wf-icon"><i data-lucide="messages-square"></i></span>
+          <div>
+            <strong>Answer questions</strong>
+            <span>Resolve gaps &amp; conflicts</span>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="wf-arrow" aria-hidden="true"></i>
+        <div class="wf-step">
+          <span class="wf-icon"><i data-lucide="file-down"></i></span>
+          <div>
+            <strong>Download brief</strong>
+            <span>Print-ready PDF &amp; checklist</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         VIEW 2: ANALYSIS WORKSPACE (3-Column Dashboard)
+         =================================================== -->
+    <section id="view-workspace" class="view no-print" aria-label="Requirement analysis workspace">
+      <!-- Workspace Top Header -->
+      <div class="workspace-header">
+        <div>
+          <div class="ws-meta-row">
+            <span class="ws-project-badge" id="wsProjectType">Project</span>
+            <span class="ws-version-badge" id="wsVersionBadge">v1</span>
+          </div>
+          <h2 class="ws-title">Requirement Analysis Workspace</h2>
+        </div>
+        <div class="ws-header-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="wsCopyQuestionsBtn">
+            <i data-lucide="send"></i>
+            <span>Copy Questions for Client</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="wsScopeReviewBtn">
+            <i data-lucide="git-compare"></i>
+            <span>Scope Change Review</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="wsOpenBriefBtn">
+            <i data-lucide="file-check-2"></i>
+            <span>View Final Brief</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Engine Mode / Fallback Banner -->
+      <div id="aiModeBanner" class="ai-mode-banner hidden" role="status">
+        <div class="ai-mode-left">
+          <i data-lucide="cpu" id="aiModeIcon"></i>
+          <div>
+            <strong id="aiModeTitle">Python Rule-Based Fallback Mode</strong>
+            <span id="aiModeDetail" class="small">Deterministic analysis is active.</span>
+          </div>
+        </div>
+        <div class="ai-mode-right">
+          <span class="ai-stats-chips" id="aiValidationChips"></span>
+          <button type="button" class="btn btn-secondary btn-xs" id="retryAiBtn">
+            <i data-lucide="refresh-cw"></i>
+            <span>Retry with Gemini AI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Critical conflict warning banner -->
+      <div id="criticalConflictBanner" class="critical-banner hidden" role="alert">
+        <i data-lucide="alert-octagon"></i>
+        <div>
+          <strong>Critical conflict detected</strong>
+          <span id="criticalConflictText">Unresolved conflicts remain. Clarify both statements with the client before approving scope.</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-conflict" id="jumpConflictsBtn">Review Conflicts</button>
+      </div>
+
+      <!-- Summary Stat Cards -->
+      <div class="summary-cards" id="summaryCards">
+        <button type="button" class="stat-card stat-confirmed" data-filter-jump="confirmed">
+          <div class="stat-icon"><i data-lucide="check-circle-2"></i></div>
+          <div class="stat-body">
+            <span class="stat-label">Confirmed</span>
+            <span class="stat-value" id="statConfirmed">0</span>
+          </div>
+        </button>
+
+        <button type="button" class="stat-card stat-missing" data-filter-jump="missing">
+          <div class="stat-icon"><i data-lucide="help-circle"></i></div>
+          <div class="stat-body">
+            <span class="stat-label">Missing Details</span>
+            <span class="stat-value" id="statMissing">0</span>
+          </div>
+        </button>
+
+        <button type="button" class="stat-card stat-unclear" data-filter-jump="unclear">
+          <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+          <div class="stat-body">
+            <span class="stat-label">Unclear Details</span>
+            <span class="stat-value" id="statUnclear">0</span>
+          </div>
+        </button>
+
+        <button type="button" class="stat-card stat-conflict" data-filter-jump="conflicts">
+          <div class="stat-icon"><i data-lucide="git-branch"></i></div>
+          <div class="stat-body">
+            <span class="stat-label">Conflicts</span>
+            <span class="stat-value" id="statConflicts">0</span>
+          </div>
+        </button>
+
+        <div class="stat-card stat-score">
+          <div class="score-ring-wrap" aria-hidden="true">
+            <svg class="score-ring" viewBox="0 0 64 64">
+              <circle class="score-ring-bg" cx="32" cy="32" r="26"></circle>
+              <circle class="score-ring-fg" id="scoreRingFg" cx="32" cy="32" r="26"></circle>
+            </svg>
+            <span class="score-ring-num" id="statScore">0</span>
+          </div>
+          <div class="stat-body">
+            <span class="stat-label">Brief Readiness</span>
+            <span class="score-band" id="statScoreBand">Needs clarification</span>
+            <button type="button" class="link-btn" id="whyScoreBtn">Why this score?</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Panel Switcher -->
+      <div class="mobile-panel-tabs" role="tablist" aria-label="Workspace panels">
+        <button type="button" class="mobile-tab active" role="tab" data-mobile-panel="left">
+          <i data-lucide="file-text"></i> Original
+        </button>
+        <button type="button" class="mobile-tab" role="tab" data-mobile-panel="center">
+          <i data-lucide="list-checks"></i> Requirements
+        </button>
+        <button type="button" class="mobile-tab" role="tab" data-mobile-panel="right">
+          <i data-lucide="message-square"></i> Assistant
+        </button>
+      </div>
+
+      <!-- Three-Column Desktop Layout -->
+      <div class="workspace-grid" id="workspaceGrid" data-active-mobile="left">
+        <!-- LEFT PANEL: Original Client Request with Trace-to-Source Highlights -->
+        <aside class="panel panel-left" aria-label="Original client request">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <i data-lucide="quote"></i>
+              <h3>Original Client Request</h3>
+            </div>
+            <button type="button" class="btn btn-ghost btn-xs" id="editOriginalBtn" title="Return to input editor">
+              <i data-lucide="pencil"></i> Edit input
+            </button>
+          </div>
+          <div class="highlight-legend" aria-label="Highlight color key">
+            <span class="legend-item leg-confirmed"><i data-lucide="check-circle-2"></i> Confirmed</span>
+            <span class="legend-item leg-unclear"><i data-lucide="alert-triangle"></i> Unclear</span>
+            <span class="legend-item leg-conflict"><i data-lucide="alert-octagon"></i> Conflict</span>
+            <span class="legend-item leg-excluded"><i data-lucide="minus-circle"></i> Excluded</span>
+          </div>
+          <div class="panel-body">
+            <p class="panel-hint">Click any highlighted phrase to jump to its extracted requirement card, or click <strong>Trace to Source</strong> on a card.</p>
+            <div id="highlightedSource" class="source-transcript" tabindex="0"></div>
+
+            <div id="unmatchedBox" class="unmatched-box hidden">
+              <h4><i data-lucide="eye"></i> Unmatched statements (manual review)</h4>
+              <p class="muted small">These sentences were not automatically mapped to a known category and remain visible so nothing is dropped.</p>
+              <div id="unmatchedList"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CENTRE PANEL: Requirement Intelligence -->
+        <section class="panel panel-center" aria-label="Extracted requirements">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <i data-lucide="layers"></i>
+              <h3>Requirement Intelligence</h3>
+            </div>
+            <button type="button" class="btn btn-secondary btn-xs" id="addReqBtn">
+              <i data-lucide="plus"></i> Add Item
+            </button>
+          </div>
+          <div class="filter-bar" role="tablist" aria-label="Filter requirements by status">
+            <button type="button" class="filter-pill active" data-filter="all">All <span class="pill-count" id="fcAll">0</span></button>
+            <button type="button" class="filter-pill" data-filter="confirmed">Confirmed <span class="pill-count" id="fcConfirmed">0</span></button>
+            <button type="button" class="filter-pill" data-filter="missing">Missing <span class="pill-count" id="fcMissing">0</span></button>
+            <button type="button" class="filter-pill" data-filter="unclear">Unclear <span class="pill-count" id="fcUnclear">0</span></button>
+            <button type="button" class="filter-pill" data-filter="conflicts">Conflicts <span class="pill-count" id="fcConflicts">0</span></button>
+            <button type="button" class="filter-pill" data-filter="assumptions">Assumptions <span class="pill-count" id="fcAssumptions">0</span></button>
+            <button type="button" class="filter-pill" data-filter="excluded">Excluded <span class="pill-count" id="fcExcluded">0</span></button>
+          </div>
+          <div class="panel-body req-list-body" id="requirementList"></div>
+        </section>
+
+        <!-- RIGHT PANEL: BriefReady Assistant Chatbot -->
+        <aside class="panel panel-right" aria-label="Clarification assistant">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <i data-lucide="bot"></i>
+              <h3>BriefReady Assistant</h3>
+            </div>
+            <span class="queue-pill" id="queueRemainingPill">0 open</span>
+          </div>
+          <div class="panel-body assistant-body">
+            <!-- Active question card -->
+            <div id="activeQuestionCard" class="assistant-card"></div>
+
+            <!-- Copy client questions CTA -->
+            <div class="assistant-client-share">
+              <button type="button" class="btn btn-ghost btn-sm btn-block" id="copyClientQsSideBtn">
+                <i data-lucide="copy"></i>
+                <span>Copy Top 5 Questions for Client</span>
+              </button>
+            </div>
+
+            <!-- Editable conversation history -->
+            <div class="history-section">
+              <div class="history-header">
+                <h4>Clarification History</h4>
+                <span class="muted small" id="historyCount">0 entries</span>
+              </div>
+              <div id="conversationHistory" class="history-list"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         VIEW 3: SCOPE CHANGE REVIEW
+         =================================================== -->
+    <section id="view-scope" class="view no-print" aria-labelledby="scopeHeading">
+      <div class="page-header-row">
+        <div>
+          <span class="eyebrow"><i data-lucide="git-compare"></i> Scope Change Detector</span>
+          <h2 id="scopeHeading" class="page-title">Compare a new client message against the agreed scope.</h2>
+          <p class="muted">Identify newly requested features, modifications, removals, and items that were previously excluded — without inventing prices, dates, or hours.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="backToWorkspaceFromScope">
+          <i data-lucide="arrow-left"></i> Back to Workspace
+        </button>
+      </div>
+
+      <div class="scope-input-card">
+        <div class="editor-toolbar">
+          <div class="editor-toolbar-left">
+            <i data-lucide="message-square-plus"></i>
+            <span>New Client Follow-up Message</span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-xs" id="fillScopeExampleBtn">
+            <i data-lucide="flask-conical"></i> Load Example Change Request
+          </button>
+        </div>
+        <label for="scopeMessageInput" class="sr-only">New client message for scope comparison</label>
+        <textarea
+          id="scopeMessageInput"
+          class="editor-textarea"
+          rows="4"
+          placeholder="Example: Can you also add online ordering, customer login and a payment gateway?"
+        ></textarea>
+        <div class="scope-input-footer">
+          <span class="muted small">Proposed changes are never added to your confirmed checklist automatically.</span>
+          <button type="button" class="btn btn-primary" id="checkScopeBtn">
+            <i data-lucide="git-compare-arrows"></i> Compare Against Scope
+          </button>
+        </div>
+      </div>
+
+      <div id="scopeResultsContainer" class="scope-results"></div>
+    </section>
+
+    <!-- ===================================================
+         VIEW 4: LIVE PROJECT BRIEF & EXPORT
+         =================================================== -->
+    <section id="view-brief" class="view" aria-labelledby="briefDocTitle">
+      <!-- Non-print toolbar -->
+      <div class="brief-toolbar no-print">
+        <div class="brief-toolbar-left">
+          <button type="button" class="btn btn-ghost btn-sm" id="backToClarifyFromBrief">
+            <i data-lucide="arrow-left"></i> Back to Clarification
+          </button>
+          <span class="doc-status-badge" id="briefToolbarStatus">Draft — pending clarification</span>
+        </div>
+        <div class="brief-toolbar-right">
+          <button type="button" class="btn btn-secondary btn-sm" id="openClientReviewBtn">
+            <i data-lucide="user-check"></i> Client Review Mode
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="copyFullBriefBtn">
+            <i data-lucide="copy"></i> Copy Complete Brief
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="printBriefBtn">
+            <i data-lucide="printer"></i> Print
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="downloadPdfBtn">
+            <i data-lucide="file-down"></i> Download PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Client approval confirmation bar -->
+      <div class="approval-bar no-print" id="approvalBar">
+        <div class="approval-info">
+          <i data-lucide="shield-alert" id="approvalIcon"></i>
+          <div>
+            <strong id="approvalHeading">Document status: Draft — pending clarification</strong>
+            <p class="muted small" id="approvalHelp">BriefReady never marks a brief as approved until conflicts are resolved, readiness reaches 90+, and you record explicit client confirmation.</p>
+          </div>
+        </div>
+        <label class="approval-toggle">
+          <input type="checkbox" id="clientApprovalCheckbox">
+          <span>Client confirmed this brief</span>
+        </label>
+      </div>
+
+      <!-- Interactive Confirmed-Only Project Checklist (separate from readiness score!) -->
+      <div class="checklist-card no-print">
+        <div class="checklist-header">
+          <div>
+            <h3><i data-lucide="check-square"></i> Confirmed Scope Checklist</h3>
+            <p class="muted small">Generated strictly from client-confirmed deliverables. Excluded, unclear, missing, and suggested items never appear here.</p>
+          </div>
+          <div class="checklist-metric">
+            <span class="metric-label">Task Completion</span>
+            <strong id="checklistRatio">0 / 0</strong>
+            <div class="mini-progress">
+              <div class="mini-progress-fill" id="checklistProgressFill" style="width: 0%;"></div>
+            </div>
+            <span class="muted xsmall">Separate from Readiness Score (<span id="checklistScoreRef">0</span>/100)</span>
+          </div>
+        </div>
+        <div id="interactiveChecklist" class="checklist-items"></div>
+      </div>
+
+      <!-- Printable Professional Brief Document -->
+      <article class="brief-document" id="briefDocument">
+        <div class="doc-header">
+          <div class="doc-brand">
+            <svg width="30" height="30" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="28" height="28" rx="8" fill="#102F34"/>
+              <path d="M8 9.5C8 8.67157 8.67157 8 9.5 8H16.5L20 11.5V18.5C20 19.3284 19.3284 20 18.5 20H9.5C8.67157 20 8 19.3284 8 18.5V9.5Z" fill="#006C60"/>
+              <path d="M11 14.5L13 16.5L17.25 12" stroke="#B4F0CE" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+              <div class="doc-brand-name">BriefReady</div>
+              <div class="doc-brand-tag">From vague requests to clear agreements.</div>
+            </div>
+          </div>
+          <div class="doc-meta">
+            <span class="doc-status-badge" id="docStatusBadge">Draft — pending clarification</span>
+            <div class="doc-meta-lines">
+              <span>Version <strong id="docVersion">v1</strong></span>
+              <span>Generated <strong id="docDate">—</strong></span>
+              <span>Readiness <strong id="docReadiness">0/100</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <h1 id="briefDocTitle" class="doc-title">Project Brief</h1>
+        <p class="doc-disclaimer">Every confirmed requirement in this brief is traced back to the original client message or recorded clarification. Items marked <em>To be confirmed</em> have not been assumed or invented.</p>
+
+        <div id="briefSectionsContainer" class="doc-sections"></div>
+
+        <div class="doc-source-appendix">
+          <h3>Appendix — Preserved Original Client Request</h3>
+          <blockquote id="docOriginalQuote"></blockquote>
+        </div>
+
+        <footer class="doc-footer">
+          <span>Prepared with BriefReady by Team AI avengers</span>
+          <span class="print-page-hint">Structured Requirement Brief</span>
+        </footer>
+      </article>
+    </section>
+
+    <!-- ===================================================
+         VIEW 5: CLIENT-FRIENDLY REVIEW & APPROVAL MODE
+         =================================================== -->
+    <section id="view-client" class="view no-print" aria-labelledby="clientReviewHeading">
+      <div class="client-review-shell">
+        <div class="client-review-header">
+          <div>
+            <span class="eyebrow"><i data-lucide="user-check"></i> Client-Friendly Review Mode</span>
+            <h2 id="clientReviewHeading" class="page-title">Review Your Project Scope</h2>
+            <p class="muted">A clear, plain-language summary of what we agreed to build, what is excluded, and what still needs your decision.</p>
+          </div>
+          <div class="client-review-top-actions">
+            <span class="doc-status-badge" id="clientReviewStatusBadge">Draft — pending clarification</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="backFromClientReviewBtn">
+              <i data-lucide="arrow-left"></i> Back to Developer View
+            </button>
+          </div>
+        </div>
+
+        <div id="clientConflictAlert" class="critical-banner hidden" role="alert">
+          <i data-lucide="alert-octagon"></i>
+          <div>
+            <strong>Action needed before approval</strong>
+            <span id="clientConflictAlertText">Some statements conflict with each other. Please request changes or clarify them with your developer before approving.</span>
+          </div>
+        </div>
+
+        <div class="client-snapshot-grid" id="clientSnapshotGrid"></div>
+
+        <div class="client-sections-grid">
+          <div class="client-card client-card-confirmed">
+            <h3><i data-lucide="check-circle-2"></i> What's Included</h3>
+            <p class="muted small">Deliverables explicitly confirmed so far.</p>
+            <ul class="client-list" id="clientIncludedList"></ul>
+          </div>
+
+          <div class="client-card client-card-excluded">
+            <h3><i data-lucide="minus-circle"></i> What's Not Included</h3>
+            <p class="muted small">Items explicitly kept outside this project.</p>
+            <ul class="client-list" id="clientExcludedList"></ul>
+          </div>
+
+          <div class="client-card client-card-open">
+            <h3><i data-lucide="help-circle"></i> Still Needs Confirmation</h3>
+            <p class="muted small">Open questions, unclear items, or conflicts to clarify together.</p>
+            <ul class="client-list" id="clientOpenList"></ul>
+          </div>
+
+          <div class="client-card client-card-assumptions">
+            <h3><i data-lucide="shield-alert"></i> Assumptions to Double-Check</h3>
+            <p class="muted small">Potential expectations we flagged so nothing surprises either side later.</p>
+            <ul class="client-list" id="clientAssumptionsList"></ul>
+          </div>
+        </div>
+
+        <!-- Client Sign-Off Form -->
+        <div class="client-signoff-card">
+          <h3><i data-lucide="pen-tool"></i> Client Confirmation &amp; Feedback</h3>
+          <p class="muted small">Record your approval or request revisions. Your response is saved directly in this brief's revision history.</p>
+          <form id="clientReviewForm" class="signoff-form">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="reviewerNameInput">Your Name</label>
+                <input type="text" id="reviewerNameInput" class="form-control" maxlength="120" placeholder="e.g. Priya Sharma" required>
+              </div>
+              <div class="form-group">
+                <label for="reviewerCommentInput">Notes or Change Requests (optional)</label>
+                <input type="text" id="reviewerCommentInput" class="form-control" maxlength="1500" placeholder="e.g. Please confirm the Home &amp; Menu pages before starting.">
+              </div>
+            </div>
+            <div class="signoff-actions">
+              <button type="button" class="btn btn-secondary" id="clientRequestChangesBtn">
+                <i data-lucide="message-square-warning"></i> Request Changes
+              </button>
+              <button type="submit" class="btn btn-primary" id="clientApproveScopeBtn">
+                <i data-lucide="check-circle-2"></i> Approve This Scope
+              </button>
+            </div>
+          </form>
+          <div id="clientReviewHistory" class="review-history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         VIEW 6: HOW IT WORKS
+         =================================================== -->
+    <section id="view-how" class="view no-print" aria-labelledby="howHeading">
+      <div class="how-hero">
+        <span class="eyebrow"><i data-lucide="compass"></i> Product Architecture &amp; Principles</span>
+        <h2 id="howHeading" class="page-title">How BriefReady turns ambiguity into agreement</h2>
+        <p class="muted">A deterministic, transparent Python NLP engine — built so freelancers, student teams, and clients never guess what was promised.</p>
+      </div>
+
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-num">01</div>
+          <h3>Rule-Based Analysis</h3>
+          <p>Segments client messages into sentences and clauses, scoping negations tightly so "No online payments" never accidentally excludes unrelated features.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">02</div>
+          <h3>Trace to Source</h3>
+          <p>Every extracted requirement records exact start and end character offsets into the original message. Click any requirement to verify its exact supporting words.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">03</div>
+          <h3>Interactive Clarification</h3>
+          <p>Asks one focused question at a time with branching follow-ups. Separates client-confirmed replies from developer suggestions and undecided items.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">04</div>
+          <h3>Live Brief &amp; Scope Guard</h3>
+          <p>Builds an 18-section project brief, a confirmed-only task checklist, a print-ready PDF, and a Scope Change Detector for future client requests.</p>
+        </div>
+      </div>
+
+      <div class="principles-card">
+        <h3>Non-Negotiable Accuracy Principles</h3>
+        <div class="principles-list">
+          <div class="principle"><i data-lucide="check-circle-2"></i> Never invent client requirements or silently fill unknown sections.</div>
+          <div class="principle"><i data-lucide="check-circle-2"></i> Never treat keywords inside hedging or exclusions as confirmed tasks.</div>
+          <div class="principle"><i data-lucide="check-circle-2"></i> Never auto-choose between contradictory statements — display both quotes.</div>
+          <div class="principle"><i data-lucide="check-circle-2"></i> Never raise the Readiness Score simply by skipping questions.</div>
+          <div class="principle"><i data-lucide="check-circle-2"></i> Keep developer suggestions clearly labeled until client-confirmed.</div>
+          <div class="principle"><i data-lucide="check-circle-2"></i> Works completely offline from paid external AI APIs.</div>
+        </div>
+      </div>
+
+      <div class="weights-card">
+        <h3>Brief Readiness Score Weights (100%)</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>Category</th><th>Weight</th><th>How Credit Is Earned</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Project objective</td><td>15%</td><td>Confirmed project type or stated outcome</td></tr>
+              <tr><td>Core functionality</td><td>25%</td><td>Confirmed features &amp; resolved details (zero for conflicts)</td></tr>
+              <tr><td>Project scope &amp; boundaries</td><td>15%</td><td>Confirmed pages, boundaries &amp; client-confirmed exclusions</td></tr>
+              <tr><td>Budget</td><td>10%</td><td>Explicit numeric budget or range</td></tr>
+              <tr><td>Timeline</td><td>10%</td><td>Confirmed launch date or delivery window</td></tr>
+              <tr><td>Content &amp; responsibilities</td><td>10%</td><td>Clear owners for text, photos, logo &amp; media</td></tr>
+              <tr><td>Design preferences</td><td>5%</td><td>Concrete references, colours or style confirmation</td></tr>
+              <tr><td>Acceptance criteria</td><td>10%</td><td>Agreed approval &amp; completion checks</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="how-cta">
+          <button type="button" class="btn btn-primary" id="howStartBtn">
+            <i data-lucide="arrow-right"></i> Start a New Brief
+          </button>
+          <span class="muted small">Built for Hackathon Round 2 by <strong>Team AI avengers</strong></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================
+       MODALS
+       =================================================== -->
+  <!-- Edit / Add Requirement Modal -->
+  <div id="reqModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="reqModalTitle">
+    <div class="modal-backdrop" data-close-modal="reqModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="reqModalTitle">Edit Requirement</h3>
+        <button type="button" class="icon-btn" data-close-modal="reqModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="reqModalForm" class="modal-body">
+        <input type="hidden" id="reqModalId">
+        <div class="form-group">
+          <label for="reqModalText">Requirement Title</label>
+          <input type="text" id="reqModalText" class="form-control" required maxlength="250" placeholder="e.g. Newsletter signup form">
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="reqModalCategory">Category</label>
+            <select id="reqModalCategory" class="form-control">
+              <option>Feature</option>
+              <option>Pages</option>
+              <option>Design</option>
+              <option>Budget</option>
+              <option>Timeline</option>
+              <option>Payment</option>
+              <option>Authentication</option>
+              <option>Booking</option>
+              <option>Admin</option>
+              <option>Integration</option>
+              <option>Content Ownership</option>
+              <option>Hosting &amp; Domain</option>
+              <option>Technical Constraint</option>
+              <option>Acceptance Criteria</option>
+              <option>Target Audience</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reqModalPriority">Priority</label>
+            <select id="reqModalPriority" class="form-control">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="reqModalStatus">Status</label>
+            <select id="reqModalStatus" class="form-control">
+              <option value="confirmed">Confirmed</option>
+              <option value="unclear">Unclear</option>
+              <option value="excluded">Excluded</option>
+              <option value="missing">Missing</option>
+              <option value="not_applicable">Not applicable</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reqModalSourceType">Source</label>
+            <select id="reqModalSourceType" class="form-control">
+              <option value="developer_suggestion">Developer suggestion (awaiting confirmation)</option>
+              <option value="confirmed_by_client">Confirmed by client</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reqModalExplanation">Explanation / Notes</label>
+          <textarea id="reqModalExplanation" class="form-control" rows="3" maxlength="800"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="reqModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Requirement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Why This Score Modal -->
+  <div id="scoreModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="scoreModalTitle">
+    <div class="modal-backdrop" data-close-modal="scoreModal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="scoreModalTitle">Why this Brief Readiness Score?</h3>
+        <button type="button" class="icon-btn" data-close-modal="scoreModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="scoreModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="scoreModal">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy Questions for Client Modal -->
+  <div id="clientMsgModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="clientMsgModalTitle">
+    <div class="modal-backdrop" data-close-modal="clientMsgModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="clientMsgModalTitle">Copy Questions for Client</h3>
+        <button type="button" class="icon-btn" data-close-modal="clientMsgModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small">Ready to send via WhatsApp or email (up to 5 prioritised unresolved questions).</p>
+        <label for="clientMsgTextarea" class="sr-only">Formatted questions message</label>
+        <textarea id="clientMsgTextarea" class="form-control mono-textarea" rows="10"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="clientMsgModal">Close</button>
+        <button type="button" class="btn btn-primary" id="copyClientMsgConfirmBtn">
+          <i data-lucide="copy"></i> Copy Message
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Brief Section Modal -->
+  <div id="briefEditModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="briefEditModalTitle">
+    <div class="modal-backdrop" data-close-modal="briefEditModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="briefEditModalTitle">Edit Brief Section</h3>
+        <button type="button" class="icon-btn" data-close-modal="briefEditModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="briefEditForm" class="modal-body">
+        <input type="hidden" id="briefEditKey">
+        <div class="form-group">
+          <label for="briefEditTextarea" id="briefEditLabel">Section Content</label>
+          <textarea id="briefEditTextarea" class="form-control" rows="6"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="briefEditModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Section</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Conversation Entry Modal -->
+  <div id="convEditModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="convEditModalTitle">
+    <div class="modal-backdrop" data-close-modal="convEditModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="convEditModalTitle">Edit Clarification Reply</h3>
+        <button type="button" class="icon-btn" data-close-modal="convEditModal" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="convEditForm" class="modal-body">
+        <input type="hidden" id="convEditTargetId">
+        <input type="hidden" id="convEditTargetType">
+        <input type="hidden" id="convEditQuestion">
+        <div class="form-group">
+          <label>Question</label>
+          <p id="convEditQuestionDisplay" class="muted small"></p>
+        </div>
+        <div class="form-group">
+          <label for="convEditAnswer">Updated Answer</label>
+          <textarea id="convEditAnswer" class="form-control" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="convEditSource">Source</label>
+          <select id="convEditSource" class="form-control">
+            <option value="confirmed_by_client">Confirmed by client</option>
+            <option value="developer_suggestion">My suggestion (awaiting client confirmation)</option>
+            <option value="still_undecided">Still undecided</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="convEditModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Reply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/api.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/state.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
